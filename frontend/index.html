@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BhoomiChain — Blockchain Land Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── NAVBAR ────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">⛓</span>
+      <span class="brand-name">BhoomiChain</span>
+      <span class="brand-sub">Land Registry</span>
+    </div>
+    <div class="nav-right">
+      <div id="role-badge" class="role-badge hidden"></div>
+      <div id="wallet-info" class="wallet-info hidden">
+        <span class="wallet-dot"></span>
+        <span id="wallet-address" class="wallet-addr"></span>
+      </div>
+      <button id="connect-btn" class="btn-connect" onclick="connectWallet()">
+        <i class="bi bi-wallet2"></i> Connect Wallet
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── HERO (shown before wallet connect) ───────────── -->
+  <div id="hero-section" class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <p class="hero-tag">Built on Ethereum · Sepolia Testnet</p>
+      <h1 class="hero-title">Land Ownership<br/>On The Blockchain</h1>
+      <p class="hero-desc">
+        Every land parcel is an NFT. Every transfer needs official approval.
+        Every record is immutable and publicly verifiable.
+      </p>
+      <button id="connect-btn" class="btn-hero" onclick="connectWallet()">
+        <i class="bi bi-wallet2"></i> Connect MetaMask to Begin
+      </button>
+      <div class="hero-stats">
+        <div class="hstat"><span id="hero-total">--</span><small>Lands Registered</small></div>
+        <div class="hstat"><span>ERC-721</span><small>NFT Standard</small></div>
+        <div class="hstat"><span>IPFS</span><small>Document Storage</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN APP (shown after wallet connect) ────────── -->
+  <div id="main-app" class="main-app hidden">
+
+    <!-- TABS -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="showTab('dashboard')">
+        <i class="bi bi-grid-1x2"></i> Dashboard
+      </button>
+      <button class="tab-btn" id="btn-register" onclick="showTab('register')">
+        <i class="bi bi-plus-square"></i> Register Land
+      </button>
+      <button class="tab-btn" onclick="showTab('mylands')">
+        <i class="bi bi-house-heart"></i> My Lands
+      </button>
+      <button class="tab-btn" onclick="showTab('transfers')">
+        <i class="bi bi-arrow-left-right"></i> Transfers
+      </button>
+      <button class="tab-btn" onclick="showTab('verify')">
+        <i class="bi bi-search"></i> Verify
+      </button>
+      <button class="tab-btn" id="btn-disputes" onclick="showTab('disputes')">
+        <i class="bi bi-exclamation-triangle"></i> Disputes
+      </button>
+      <button class="tab-btn" id="btn-admin" onclick="showTab('admin')">
+        <i class="bi bi-shield-check"></i> Admin
+      </button>
+    </div>
+
+    <!-- ── TAB: DASHBOARD ──────────────────────────────── -->
+    <div id="tab-dashboard" class="tab-content active">
+      <div class="section-header">
+        <h2>Dashboard</h2>
+        <p>Overview of land parcels on BhoomiChain</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <i class="bi bi-building"></i>
+          <div><span id="stat-total">—</span><small>Total Lands</small></div>
+        </div>
+        <div class="stat-card">
+          <i class="bi bi-person-check"></i>
+          <div><span id="stat-role">—</span><small>Your Role</small></div>
+        </div>
+        <div class="stat-card">
+          <i class="bi bi-geo-alt"></i>
+          <div><span>Sepolia</span><small>Network</small></div>
+        </div>
+        <div class="stat-card">
+          <i class="bi bi-shield-lock"></i>
+          <div><span>ERC-721</span><small>Standard</small></div>
+        </div>
+      </div>
+      <div class="section-header mt-4">
+        <h3>Recent Lands</h3>
+        <button class="btn-sm" onclick="loadDashboard()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+      <div id="dashboard-lands" class="lands-grid">
+        <div class="empty-state">
+          <i class="bi bi-arrow-clockwise spin"></i>
+          <p>Loading lands...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: REGISTER LAND ──────────────────────────── -->
+    <div id="tab-register" class="tab-content">
+      <div class="section-header">
+        <h2>Register Land</h2>
+        <p>Mint a new land parcel NFT to a citizen's wallet</p>
+      </div>
+
+      <div class="step-indicator">
+        <div class="step active" id="step1-ind"><span>1</span> Fill Details</div>
+        <div class="step-line"></div>
+        <div class="step" id="step2-ind"><span>2</span> Upload to IPFS</div>
+        <div class="step-line"></div>
+        <div class="step" id="step3-ind"><span>3</span> Mint NFT</div>
+        <div class="step-line"></div>
+        <div class="step" id="step4-ind"><span>4</span> Done</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Citizen Wallet Address</label>
+            <input id="reg-owner" type="text" placeholder="0x..." class="form-input"/>
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input id="reg-location" type="text" placeholder="Survey No. 42, Kalyan, MH" class="form-input"/>
+          </div>
+          <div class="form-group">
+            <label>Area (sq. meters)</label>
+            <input id="reg-area" type="number" placeholder="240" class="form-input"/>
+          </div>
+          <div class="form-group">
+            <label>Land Deed (PDF)</label>
+            <div class="file-drop" id="deed-drop" onclick="document.getElementById('reg-deed').click()">
+              <i class="bi bi-file-earmark-pdf"></i>
+              <span id="deed-label">Click to upload deed PDF</span>
+              <input id="reg-deed" type="file" accept=".pdf" hidden onchange="handleDeedFile(this)"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Map Image (PNG/JPG)</label>
+            <div class="file-drop" id="map-drop" onclick="document.getElementById('reg-map').click()">
+              <i class="bi bi-map"></i>
+              <span id="map-label">Click to upload map image</span>
+              <input id="reg-map" type="file" accept="image/*" hidden onchange="handleMapFile(this)"/>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label>Pinata JWT <small>(from your Pinata dashboard)</small></label>
+            <input id="pinata-jwt" type="password" placeholder="eyJhbGciOi..." class="form-input"/>
+          </div>
+        </div>
+        <div id="reg-progress" class="progress-bar hidden">
+          <div id="reg-progress-fill" class="progress-fill"></div>
+          <span id="reg-progress-text">Uploading...</span>
+        </div>
+        <button class="btn-primary full" onclick="registerLand()" id="reg-btn">
+          <i class="bi bi-plus-circle"></i> Register Land & Mint NFT
+        </button>
+      </div>
+
+      <!-- Success panel -->
+      <div id="reg-success" class="success-panel hidden">
+        <i class="bi bi-check-circle-fill"></i>
+        <h3>Land Registered!</h3>
+        <p>Token ID: <span id="success-tokenid" class="mono"></span></p>
+        <p>Owner: <span id="success-owner" class="mono"></span></p>
+        <a id="success-opensea" href="#" target="_blank" class="btn-sm">
+          View on Etherscan Testnet <i class="bi bi-box-arrow-up-right"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- ── TAB: MY LANDS ───────────────────────────────── -->
+    <div id="tab-mylands" class="tab-content">
+      <div class="section-header">
+        <h2>My Lands</h2>
+        <p>Land NFTs owned by your wallet</p>
+        <button class="btn-sm" onclick="loadMyLands()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+      <div id="my-lands-grid" class="lands-grid">
+        <div class="empty-state">
+          <i class="bi bi-arrow-clockwise spin"></i>
+          <p>Loading your lands...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: TRANSFERS ──────────────────────────────── -->
+    <div id="tab-transfers" class="tab-content">
+      <div class="section-header">
+        <h2>Transfers</h2>
+      </div>
+
+      <!-- Citizen: Request Transfer -->
+      <div class="form-card mb-4" id="request-transfer-section">
+        <h3><i class="bi bi-send"></i> Request Transfer</h3>
+        <p class="text-muted">Initiate transfer of your land to a new owner (requires official approval)</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Token ID</label>
+            <input id="tr-tokenid" type="number" placeholder="1" class="form-input"/>
+          </div>
+          <div class="form-group">
+            <label>New Owner Address</label>
+            <input id="tr-newowner" type="text" placeholder="0x..." class="form-input"/>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="requestTransfer()">
+          <i class="bi bi-send"></i> Submit Transfer Request
+        </button>
+      </div>
+
+      <!-- Official: Pending Requests -->
+      <div class="form-card" id="pending-transfers-section">
+        <div class="flex-between">
+          <h3><i class="bi bi-clock-history"></i> Pending Requests</h3>
+          <button class="btn-sm" onclick="loadPendingTransfers()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+        </div>
+        <div id="pending-list" class="mt-3">
+          <div class="empty-state small">
+            <i class="bi bi-inbox"></i>
+            <p>No pending requests</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: VERIFY ─────────────────────────────────── -->
+    <div id="tab-verify" class="tab-content">
+      <div class="section-header">
+        <h2>Verify Land</h2>
+        <p>Search any land parcel by Token ID — publicly accessible</p>
+      </div>
+      <div class="search-bar">
+        <input id="verify-id" type="number" placeholder="Enter Token ID..." class="search-input"/>
+        <button class="btn-primary" onclick="searchLand()">
+          <i class="bi bi-search"></i> Search
+        </button>
+      </div>
+      <div id="verify-result" class="hidden">
+        <div class="land-detail-card">
+          <div class="land-detail-header">
+            <div>
+              <h3 id="vr-title">Land Parcel #—</h3>
+              <span id="vr-status" class="status-badge"></span>
+            </div>
+            <button id="vr-verify-btn" class="btn-primary hidden" onclick="officialVerifyLand()">
+              <i class="bi bi-patch-check"></i> Mark Verified
+            </button>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Current Owner</label>
+              <span id="vr-owner" class="mono"></span>
+            </div>
+            <div class="detail-item">
+              <label>Location</label>
+              <span id="vr-location"></span>
+            </div>
+            <div class="detail-item">
+              <label>Area</label>
+              <span id="vr-area"></span>
+            </div>
+            <div class="detail-item">
+              <label>Registered</label>
+              <span id="vr-date"></span>
+            </div>
+            <div class="detail-item">
+              <label>Registered By</label>
+              <span id="vr-regby" class="mono"></span>
+            </div>
+            <div class="detail-item">
+              <label>Deed Document</label>
+              <a id="vr-deed" href="#" target="_blank" class="ipfs-link">
+                <i class="bi bi-file-earmark-pdf"></i> View on IPFS
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transfer History -->
+        <div class="form-card mt-3">
+          <h3><i class="bi bi-clock-history"></i> Ownership Timeline</h3>
+          <div id="vr-history" class="timeline mt-3">
+            <div class="empty-state small"><p>No transfers yet</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: DISPUTES ───────────────────────────────── -->
+    <div id="tab-disputes" class="tab-content">
+      <div class="section-header">
+        <h2>Dispute Management</h2>
+      </div>
+
+      <!-- Flag Dispute -->
+      <div class="form-card mb-4" id="flag-dispute-section">
+        <h3><i class="bi bi-flag"></i> Flag a Dispute</h3>
+        <p class="text-muted">Mark a land parcel as disputed — blocks all transfers</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Token ID</label>
+            <input id="disp-tokenid" type="number" placeholder="1" class="form-input"/>
+          </div>
+        </div>
+        <button class="btn-danger" onclick="flagDispute()">
+          <i class="bi bi-exclamation-triangle"></i> Flag as Disputed
+        </button>
+      </div>
+
+      <!-- Resolve Disputes (Admin) -->
+      <div class="form-card" id="resolve-dispute-section">
+        <div class="flex-between">
+          <h3><i class="bi bi-check2-circle"></i> Resolve Disputes</h3>
+          <button class="btn-sm" onclick="loadDisputedLands()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+        </div>
+        <div class="form-grid mt-3">
+          <div class="form-group">
+            <label>Token ID to Resolve</label>
+            <input id="resolve-tokenid" type="number" placeholder="1" class="form-input"/>
+          </div>
+        </div>
+        <button class="btn-success" onclick="resolveDispute()">
+          <i class="bi bi-check-circle"></i> Resolve Dispute
+        </button>
+        <div id="disputed-list" class="mt-4">
+          <h4>Currently Disputed Lands</h4>
+          <div class="empty-state small">
+            <i class="bi bi-inbox"></i>
+            <p>No disputed lands found</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: ADMIN ──────────────────────────────────── -->
+    <div id="tab-admin" class="tab-content">
+      <div class="section-header">
+        <h2>Admin Panel</h2>
+        <p>Manage roles for officials and verifiers</p>
+      </div>
+      <div class="form-card">
+        <h3><i class="bi bi-person-plus"></i> Assign Role</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Wallet Address</label>
+            <input id="admin-addr" type="text" placeholder="0x..." class="form-input"/>
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="admin-role" class="form-input">
+              <option value="official">Government Official</option>
+              <option value="verifier">Verifier / Inspector</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="assignRole()">
+            <i class="bi bi-person-check"></i> Assign Role
+          </button>
+        </div>
+      </div>
+
+      <div class="form-card mt-4">
+        <h3><i class="bi bi-person-dash"></i> Remove Role</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Wallet Address</label>
+            <input id="remove-addr" type="text" placeholder="0x..." class="form-input"/>
+          </div>
+          <div class="form-group">
+            <label>Role to Remove</label>
+            <select id="remove-role" class="form-input">
+              <option value="official">Government Official</option>
+              <option value="verifier">Verifier / Inspector</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-danger" onclick="removeRole()">
+          <i class="bi bi-person-x"></i> Remove Role
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /main-app -->
+
+  <!-- ── TRANSFER MODAL ────────────────────────────────── -->
+  <div id="transfer-modal" class="modal-overlay hidden" onclick="closeModal(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Request Transfer</h3>
+        <button onclick="closeTransferModal()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <p>Transfer Land #<span id="modal-tokenid"></span></p>
+      <div class="form-group mt-3">
+        <label>New Owner Address</label>
+        <input id="modal-newowner" type="text" placeholder="0x..." class="form-input"/>
+      </div>
+      <button class="btn-primary full mt-3" onclick="submitModalTransfer()">
+        <i class="bi bi-send"></i> Submit Request
+      </button>
+    </div>
+  </div>
+
+  <!-- ── TOAST ─────────────────────────────────────────── -->
+  <div id="toast-container"></div>
+
+  <!-- ── LOADING OVERLAY ───────────────────────────────── -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <p id="loading-text">Processing transaction...</p>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.16.0/dist/ethers.umd.min.js"></script>
+ <!-- <script src="https://cdn.ethers.io/lib/ethers-5.2.umd.min.js"
+        type="application/javascript"></script> -->
+<script src="app.js"></script>
+</body>
+</html>
