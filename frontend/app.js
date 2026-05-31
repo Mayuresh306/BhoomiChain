@@ -1,5 +1,4 @@
 
-import { inject } from "@vercel/analytics";
 
 const CONTRACT_ADDRESS = "0xcFe990ceE09f91Fca4B8cD03f3b436193f5Fad73";//"0xC8dcAA390e1459e925B791c67188B166451d33cF";
 const PINATA_GATEWAY   = "https://brown-important-leech-625.mypinata.cloud/ipfs";
@@ -902,5 +901,3 @@ Object.assign(window, {
   removeRole,
   loadNFTImage,
 });
-
-inject();
