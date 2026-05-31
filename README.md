@@ -16,7 +16,7 @@ Built for the Indian land registry context, where land fraud and disputed owners
 - **IPFS document storage** — land deed PDFs and map images pinned on Pinata; only the hash lives on-chain
 - **Dispute management** — verifiers flag disputes, admins resolve; disputed land cannot be transferred
 - **Full ownership history** — every transfer recorded on-chain with timestamp and approving official
-- **OpenSea compatible** — NFT metadata follows ERC-721 standard; viewable on OpenSea Sepolia testnet
+- **Etherscan Sepolia compatible** — NFT metadata follows ERC-721 standard; viewable on OpenSea Sepolia testnet
 - **Role-aware UI** — frontend auto-shows/hides features based on connected wallet role
 
 ---
@@ -257,7 +257,7 @@ BhoomiChain — LandRegistry
 
 | Network | Address |
 |---------|---------|
-| Sepolia Testnet | [`0xC8dcAA390e1459e925B791c67188B166451d33cF`](https://sepolia.etherscan.io/address/0xC8dcAA390e1459e925B791c67188B166451d33cF) |
+| Sepolia Testnet | [`0xcFe990ceE09f91Fca4B8cD03f3b436193f5Fad73`](https://sepolia.etherscan.io/address/0xcFe990ceE09f91Fca4B8cD03f3b436193f5Fad73) |
 
 ---
 
