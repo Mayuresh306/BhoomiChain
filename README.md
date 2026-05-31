@@ -8,6 +8,9 @@ Built for the Indian land registry context, where land fraud and disputed owners
 
 ---
 
+## 🌐 Live
+- [Live Website](https://bhoomi-chain-ten.vercel.app/)
+
 ## ✨ Features
 
 - **Land as NFT** — each parcel is an ERC-721 token; ownership = NFT ownership
